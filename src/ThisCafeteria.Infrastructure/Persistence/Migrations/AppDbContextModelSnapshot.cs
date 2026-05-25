@@ -417,6 +417,82 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.ToTable("Receipts");
                 });
 
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.TransparencyRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ChainId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ContractAddress")
+                        .IsRequired()
+                        .HasMaxLength(42)
+                        .HasColumnType("character varying(42)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ExplorerUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.Property<string>("NetworkName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("OrderHash")
+                        .IsRequired()
+                        .HasMaxLength(66)
+                        .HasColumnType("character varying(66)");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("OrderNumber")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("RecordedOnChainAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("TransactionHash")
+                        .IsRequired()
+                        .HasMaxLength(66)
+                        .HasColumnType("character varying(66)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderHash");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("TransactionHash");
+
+                    b.ToTable("TransparencyRecords");
+                });
+
             modelBuilder.Entity("ThisCafeteria.Domain.Entities.UserProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -525,7 +601,6 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("WalletAddress")
                         .IsUnique()
-                        .HasDatabaseName("IX_AspNetUsers_WalletAddress")
                         .HasFilter("\"WalletAddress\" IS NOT NULL");
 
                     b.ToTable("AspNetUsers", (string)null);
@@ -653,6 +728,17 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.Navigation("Order");
                 });
 
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.TransparencyRecord", b =>
+                {
+                    b.HasOne("ThisCafeteria.Domain.Entities.Order", "Order")
+                        .WithMany("TransparencyRecords")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("ThisCafeteria.Domain.Entities.Cart", b =>
                 {
                     b.Navigation("Items");
@@ -663,6 +749,8 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.Navigation("Items");
 
                     b.Navigation("Receipt");
+
+                    b.Navigation("TransparencyRecords");
                 });
 
             modelBuilder.Entity("ThisCafeteria.Domain.Entities.UserProfile", b =>
