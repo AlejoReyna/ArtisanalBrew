@@ -322,8 +322,6 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.HasIndex("ProductId");
-
                     b.ToTable("OrderItems");
                 });
 
@@ -456,13 +454,13 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<decimal>("Amount")
-                        .HasPrecision(36, 18)
-                        .HasColumnType("numeric(36,18)");
-
                     b.Property<string>("AllocationName")
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(36, 18)
+                        .HasColumnType("numeric(36,18)");
 
                     b.Property<string>("ClaimType")
                         .IsRequired()
