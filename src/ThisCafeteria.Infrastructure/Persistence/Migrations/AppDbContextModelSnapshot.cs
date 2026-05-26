@@ -224,6 +224,9 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<DateTime?>("PaidAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int?>("PaymentChainId")
                         .HasColumnType("integer");
 
@@ -242,9 +245,6 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.Property<string>("PaymentTransactionHash")
                         .HasMaxLength(66)
                         .HasColumnType("character varying(66)");
-
-                    b.Property<DateTime?>("PaidAtUtc")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -460,6 +460,10 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                         .HasPrecision(36, 18)
                         .HasColumnType("numeric(36,18)");
 
+                    b.Property<string>("AllocationName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
                     b.Property<string>("ClaimType")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -468,11 +472,38 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("ClaimedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("TransactionHash")
+                    b.Property<string>("MarketplaceWallet")
+                        .HasMaxLength(42)
+                        .HasColumnType("character varying(42)");
+
+                    b.Property<string>("MintExplorerUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.Property<decimal?>("PaymentAmount")
+                        .HasPrecision(36, 18)
+                        .HasColumnType("numeric(36,18)");
+
+                    b.Property<int?>("PaymentChainId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PaymentExplorerUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.Property<string>("PaymentNetworkName")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("PaymentTokenContract")
+                        .HasMaxLength(42)
+                        .HasColumnType("character varying(42)");
+
+                    b.Property<string>("PaymentTransactionHash")
                         .HasMaxLength(66)
                         .HasColumnType("character varying(66)");
 
-                    b.Property<string>("PaymentTransactionHash")
+                    b.Property<string>("TransactionHash")
                         .HasMaxLength(66)
                         .HasColumnType("character varying(66)");
 
@@ -483,66 +514,15 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TransactionHash");
-
                     b.HasIndex("PaymentTransactionHash")
                         .IsUnique()
                         .HasFilter("\"PaymentTransactionHash\" IS NOT NULL");
 
+                    b.HasIndex("TransactionHash");
+
                     b.HasIndex("WalletAddress", "ClaimedAtUtc");
 
                     b.ToTable("RewardClaims");
-                });
-
-            modelBuilder.Entity("ThisCafeteria.Domain.Entities.WalletStatusEvent", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<string>("AwsMessageId")
-                        .HasColumnType("text")
-                        .HasColumnName("aws_message_id");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at")
-                        .HasDefaultValueSql("now()");
-
-                    b.Property<string>("EventType")
-                        .HasColumnType("text")
-                        .HasColumnName("event_type");
-
-                    b.Property<string>("PayloadJson")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("payload_json");
-
-                    b.Property<DateTimeOffset?>("PublishedToAwsAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("published_to_aws_at");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("status");
-
-                    b.Property<string>("WalletAddress")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("wallet_address");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AwsMessageId");
-
-                    b.HasIndex("Status");
-
-                    b.HasIndex("WalletAddress", "CreatedAt")
-                        .HasDatabaseName("ix_wallet_status_events_wallet_created_at");
-
-                    b.ToTable("wallet_status_events");
                 });
 
             modelBuilder.Entity("ThisCafeteria.Domain.Entities.TransparencyRecord", b =>
@@ -651,6 +631,57 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("UserProfiles");
+                });
+
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.WalletStatusEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AwsMessageId")
+                        .HasColumnType("text")
+                        .HasColumnName("aws_message_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("EventType")
+                        .HasColumnType("text")
+                        .HasColumnName("event_type");
+
+                    b.Property<string>("PayloadJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload_json");
+
+                    b.Property<DateTimeOffset?>("PublishedToAwsAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_to_aws_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("WalletAddress")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("wallet_address");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AwsMessageId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("WalletAddress", "CreatedAt")
+                        .HasDatabaseName("ix_wallet_status_events_wallet_created_at");
+
+                    b.ToTable("wallet_status_events", (string)null);
                 });
 
             modelBuilder.Entity("ThisCafeteria.Infrastructure.Identity.ApplicationUser", b =>
