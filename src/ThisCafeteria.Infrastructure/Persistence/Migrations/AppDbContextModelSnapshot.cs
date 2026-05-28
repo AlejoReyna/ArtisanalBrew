@@ -210,14 +210,101 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.ToTable("CartItems");
                 });
 
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.Coupon", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("DiscountPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("MinimumOrderTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("NormalizedCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedCode")
+                        .IsUnique();
+
+                    b.ToTable("Coupons");
+                });
+
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.CouponRedemption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CouponId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("RedeemedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserProfileId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.HasIndex("UserProfileId");
+
+                    b.HasIndex("CouponId", "UserProfileId")
+                        .IsUnique();
+
+                    b.ToTable("CouponRedemptions");
+                });
+
             modelBuilder.Entity("ThisCafeteria.Domain.Entities.Order", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("CouponCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal?>("CouponDiscountPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<Guid?>("CouponId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<string>("OrderNumber")
                         .IsRequired()
@@ -245,6 +332,10 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.Property<string>("PaymentTransactionHash")
                         .HasMaxLength(66)
                         .HasColumnType("character varying(66)");
+
+                    b.Property<decimal>("Shipping")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -275,6 +366,8 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(42)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CouponId");
 
                     b.HasIndex("OrderNumber")
                         .IsUnique();
@@ -905,13 +998,47 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.CouponRedemption", b =>
+                {
+                    b.HasOne("ThisCafeteria.Domain.Entities.Coupon", "Coupon")
+                        .WithMany("Redemptions")
+                        .HasForeignKey("CouponId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ThisCafeteria.Domain.Entities.Order", "Order")
+                        .WithOne("CouponRedemption")
+                        .HasForeignKey("ThisCafeteria.Domain.Entities.CouponRedemption", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ThisCafeteria.Domain.Entities.UserProfile", "UserProfile")
+                        .WithMany("CouponRedemptions")
+                        .HasForeignKey("UserProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Coupon");
+
+                    b.Navigation("Order");
+
+                    b.Navigation("UserProfile");
+                });
+
             modelBuilder.Entity("ThisCafeteria.Domain.Entities.Order", b =>
                 {
+                    b.HasOne("ThisCafeteria.Domain.Entities.Coupon", "Coupon")
+                        .WithMany()
+                        .HasForeignKey("CouponId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ThisCafeteria.Domain.Entities.UserProfile", "UserProfile")
                         .WithMany("Orders")
                         .HasForeignKey("UserProfileId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Coupon");
 
                     b.Navigation("UserProfile");
                 });
@@ -954,8 +1081,15 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.Navigation("Items");
                 });
 
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.Coupon", b =>
+                {
+                    b.Navigation("Redemptions");
+                });
+
             modelBuilder.Entity("ThisCafeteria.Domain.Entities.Order", b =>
                 {
+                    b.Navigation("CouponRedemption");
+
                     b.Navigation("Items");
 
                     b.Navigation("Receipt");
@@ -966,6 +1100,8 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ThisCafeteria.Domain.Entities.UserProfile", b =>
                 {
                     b.Navigation("Cart");
+
+                    b.Navigation("CouponRedemptions");
 
                     b.Navigation("Orders");
                 });
