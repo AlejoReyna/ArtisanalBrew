@@ -17,7 +17,7 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.8")
+                .HasAnnotation("ProductVersion", "10.0.9")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -675,6 +675,31 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.HasIndex("WalletAddress", "RecordedAtUtc");
 
                     b.ToTable("StakingLedgerEntries");
+                });
+
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.StakingReconciliationCheckpoint", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("LastScannedBlock")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StakingPoolContract")
+                        .IsRequired()
+                        .HasMaxLength(42)
+                        .HasColumnType("character varying(42)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StakingPoolContract")
+                        .IsUnique();
+
+                    b.ToTable("StakingReconciliationCheckpoints");
                 });
 
             modelBuilder.Entity("ThisCafeteria.Domain.Entities.TransparencyRecord", b =>
