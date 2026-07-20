@@ -312,6 +312,61 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.ToTable("AgenticJobAppliedEvents");
                 });
 
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.AgenticJobDeferredEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("BlockNumber")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ChainKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ContractAddress")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("DeferralReason")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<DateTime>("DeferredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("LogIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("OnChainJobId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TransactionHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChainKey", "ContractAddress", "OnChainJobId")
+                        .HasDatabaseName("IX_AgenticJobDeferredEvents_Job");
+
+                    b.HasIndex("ChainKey", "ContractAddress", "TransactionHash", "LogIndex")
+                        .IsUnique()
+                        .HasDatabaseName("IX_AgenticJobDeferredEvents_LogIdentity");
+
+                    b.ToTable("AgenticJobDeferredEvents");
+                });
+
             modelBuilder.Entity("ThisCafeteria.Domain.Entities.AgenticJobProjection", b =>
                 {
                     b.Property<Guid>("Id")
