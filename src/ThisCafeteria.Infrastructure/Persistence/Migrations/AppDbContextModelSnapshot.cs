@@ -602,6 +602,86 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.ToTable("CouponRedemptions");
                 });
 
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.CrossChainSolverCheckpoint", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("LastScannedBlock")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("SourceChainKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("SourceResolverAddress")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceChainKey", "SourceResolverAddress")
+                        .IsUnique()
+                        .HasDatabaseName("IX_CrossChainSolverCheckpoints_SourceChainResolver");
+
+                    b.ToTable("CrossChainSolverCheckpoints");
+                });
+
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.CrossChainSolverFill", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DenialReason")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime>("EvaluatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FillTransactionHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<bool>("Filled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("OrderId")
+                        .IsRequired()
+                        .HasMaxLength(66)
+                        .HasColumnType("character varying(66)");
+
+                    b.Property<string>("SourceChainKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("SourceResolverAddress")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("SubmitTransactionHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceChainKey", "SourceResolverAddress", "OrderId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_CrossChainSolverFills_Identity");
+
+                    b.ToTable("CrossChainSolverFills");
+                });
+
             modelBuilder.Entity("ThisCafeteria.Domain.Entities.Order", b =>
                 {
                     b.Property<Guid>("Id")
