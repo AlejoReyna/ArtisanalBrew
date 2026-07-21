@@ -312,6 +312,61 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.ToTable("AgenticJobAppliedEvents");
                 });
 
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.AgenticJobDeferredEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("BlockNumber")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ChainKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ContractAddress")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("DeferralReason")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<DateTime>("DeferredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("LogIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("OnChainJobId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TransactionHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChainKey", "ContractAddress", "OnChainJobId")
+                        .HasDatabaseName("IX_AgenticJobDeferredEvents_Job");
+
+                    b.HasIndex("ChainKey", "ContractAddress", "TransactionHash", "LogIndex")
+                        .IsUnique()
+                        .HasDatabaseName("IX_AgenticJobDeferredEvents_LogIdentity");
+
+                    b.ToTable("AgenticJobDeferredEvents");
+                });
+
             modelBuilder.Entity("ThisCafeteria.Domain.Entities.AgenticJobProjection", b =>
                 {
                     b.Property<Guid>("Id")
@@ -879,6 +934,109 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.HasIndex("WalletAddress", "ClaimedAtUtc");
 
                     b.ToTable("RewardClaims");
+                });
+
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.SponsorshipGrant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("BudgetUsd")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)");
+
+                    b.Property<string>("ChainKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("MaxOperationCostUsd")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)");
+
+                    b.Property<string>("OwnerAddress")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime?>("RevokedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("SpentUsd")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ValidFromUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ValidUntilUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChainKey", "OwnerAddress")
+                        .IsUnique()
+                        .HasDatabaseName("IX_SponsorshipGrants_ChainOwner");
+
+                    b.ToTable("SponsorshipGrants");
+                });
+
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.SponsorshipUsage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ChainKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("CostUsd")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)");
+
+                    b.Property<Guid>("GrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("OwnerAddress")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Selector")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("TargetAddress")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GrantId")
+                        .HasDatabaseName("IX_SponsorshipUsages_Grant");
+
+                    b.HasIndex("ChainKey", "OwnerAddress")
+                        .HasDatabaseName("IX_SponsorshipUsages_ChainOwner");
+
+                    b.ToTable("SponsorshipUsages");
                 });
 
             modelBuilder.Entity("ThisCafeteria.Domain.Entities.StakingLedgerEntry", b =>
