@@ -1239,6 +1239,9 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
+                    b.Property<int>("RevertedOperationCount")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("RevokedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
