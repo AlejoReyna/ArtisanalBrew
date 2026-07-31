@@ -980,9 +980,21 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)");
 
+                    b.Property<string>("Origin")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("Process")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("RoastLevel")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
 
                     b.Property<string>("Slug")
                         .IsRequired()
@@ -1012,7 +1024,10 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                             ImageUrl = "/images/products/house-espresso.jpg",
                             IsActive = true,
                             Name = "House Espresso",
+                            Origin = "Brazil",
                             Price = 3.50m,
+                            Process = "Natural",
+                            RoastLevel = "Dark",
                             Slug = "house-espresso",
                             StockQuantity = 100
                         },
@@ -1025,7 +1040,10 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                             ImageUrl = "/images/products/vanilla-cloud-latte.jpg",
                             IsActive = true,
                             Name = "Vanilla Cloud Latte",
+                            Origin = "Colombia",
                             Price = 5.75m,
+                            Process = "Washed",
+                            RoastLevel = "Medium",
                             Slug = "vanilla-cloud-latte",
                             StockQuantity = 80
                         },
@@ -1038,7 +1056,10 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                             ImageUrl = "/images/products/midnight-cold-brew.jpg",
                             IsActive = true,
                             Name = "Midnight Cold Brew",
+                            Origin = "Ethiopia",
                             Price = 4.95m,
+                            Process = "Honey",
+                            RoastLevel = "Light",
                             Slug = "midnight-cold-brew",
                             StockQuantity = 60
                         });
