@@ -2067,6 +2067,51 @@ namespace ThisCafeteria.Infrastructure.Persistence.Migrations
                     b.Navigation("Order");
                 });
 
+            modelBuilder.Entity("ThisCafeteria.Domain.Entities.UserProfile", b =>
+                {
+                    b.OwnsOne("ThisCafeteria.Domain.Avatars.RobotAvatar", "Avatar", b1 =>
+                        {
+                            b1.Property<Guid>("UserProfileId");
+
+                            b1.Property<string>("Backdrop")
+                                .IsRequired()
+                                .HasMaxLength(32);
+
+                            b1.Property<string>("Chassis")
+                                .IsRequired()
+                                .HasMaxLength(32);
+
+                            b1.Property<string>("Hat")
+                                .IsRequired()
+                                .HasMaxLength(32);
+
+                            b1.Property<string>("Hold")
+                                .IsRequired()
+                                .HasMaxLength(32);
+
+                            b1.Property<string>("Visor")
+                                .IsRequired()
+                                .HasMaxLength(32);
+
+                            b1.Property<string>("Wear")
+                                .IsRequired()
+                                .HasMaxLength(32);
+
+                            b1.HasKey("UserProfileId");
+
+                            b1.ToTable("UserProfiles");
+
+                            b1
+                                .ToJson("Avatar")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserProfileId");
+                        });
+
+                    b.Navigation("Avatar");
+                });
+
             modelBuilder.Entity("ThisCafeteria.Domain.Entities.WalletIdentity", b =>
                 {
                     b.HasOne("ThisCafeteria.Infrastructure.Identity.ApplicationUser", null)
