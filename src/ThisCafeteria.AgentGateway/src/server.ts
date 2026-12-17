@@ -83,6 +83,18 @@ const callInternal = async (route: string, body: unknown, correlationId: string)
 };
 
 /**
+ * True only when the facilitator reports a completed settlement: an object
+ * with success === true, no error fields, and a non-empty transaction id.
+ */
+export const isSuccessfulSettlement = (settleResponse: unknown): boolean => {
+  if (!settleResponse || typeof settleResponse !== "object") return false;
+  const response = settleResponse as Record<string, unknown>;
+  if ("error" in response || response.errorReason) return false;
+  if (response.success !== true) return false;
+  return typeof response.transaction === "string" && response.transaction.length > 0;
+};
+
+/**
  * Extract the x402 payment metadata from the MCP extra context.
  * Returns undefined if no payment is present.
  */
@@ -173,8 +185,12 @@ const paidTool = async (name: string, description: string, price: string, route:
         const settleResponse = await facilitator.settle(paymentMeta.payload ?? paymentMeta, accepts[0]);
         settleCallCount++;
 
-        if (settleResponse && typeof settleResponse === "object" && "error" in settleResponse) {
-          const settleError = new Error(`Payment settlement failed: ${JSON.stringify(settleResponse)}`) as any;
+        // Only a settlement the facilitator confirms as successful lets the
+        // backend run. Anything else (success:false, an error field, an empty
+        // or malformed body) is a failed payment, and throwing here keeps the
+        // result out of the idempotency store.
+        if (!isSuccessfulSettlement(settleResponse)) {
+          const settleError = new Error(`Payment settlement failed: ${JSON.stringify(settleResponse ?? null)}`) as any;
           settleError.code = -32002;
           throw settleError;
         }
