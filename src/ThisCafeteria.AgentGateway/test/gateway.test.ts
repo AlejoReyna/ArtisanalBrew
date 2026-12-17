@@ -24,6 +24,8 @@ describe("Gateway Integration", () => {
   let settleCallCount = 0;
   /** Counts /verify calls for observability. */
   let verifyCallCount = 0;
+  /** Counts backend resource calls to verify nothing is delivered without a successful settlement. */
+  let backendCallCount = 0;
 
   before(async () => {
     // Mock the X402 Facilitator
@@ -66,6 +68,31 @@ describe("Gateway Integration", () => {
              res.end(JSON.stringify({ error: "bad signature" }));
              return;
           }
+          if (sig === "settle-unsuccessful") {
+             res.writeHead(200, { "Content-Type": "application/json" });
+             res.end(JSON.stringify({
+               success: false,
+               errorReason: "insufficient_funds",
+               transaction: "",
+               network: "eip155:84532"
+             }));
+             return;
+          }
+          if (sig === "settle-empty-object") {
+             res.writeHead(200, { "Content-Type": "application/json" });
+             res.end(JSON.stringify({}));
+             return;
+          }
+          if (sig === "settle-empty-body") {
+             res.writeHead(200, { "Content-Type": "application/json" });
+             res.end();
+             return;
+          }
+          if (sig === "settle-no-transaction") {
+             res.writeHead(200, { "Content-Type": "application/json" });
+             res.end(JSON.stringify({ success: true, network: "eip155:84532" }));
+             return;
+          }
           res.writeHead(200, { "Content-Type": "application/json" });
           res.end(JSON.stringify({
             success: true,
@@ -88,6 +115,7 @@ describe("Gateway Integration", () => {
           res.end();
           return;
         }
+        backendCallCount++;
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ kind: "mock-response", originalBody: JSON.parse(body) }));
       });
@@ -268,4 +296,46 @@ describe("Gateway Integration", () => {
     assert.notEqual(parsed1.requestHash, parsed2.requestHash, "Different args must produce different hashes");
     assert.equal(settleCallCount, settlesBefore + 2, "Both calls must settle payment");
   });
+  /**
+   * Calls a paid tool and reports whether it failed, whether the MCP SDK
+   * surfaced the failure as a thrown error or as an isError result.
+   */
+  const callExpectingFailure = async (productId: string, nonce: string, signature: string) => {
+    try {
+      const result = await mcpClient.callTool({
+        name: "create_brew_plan",
+        arguments: { productId, quantity: 1 },
+        _meta: makePaymentMeta(nonce, signature),
+      });
+      return { failed: result.isError === true, text: String((result.content as any)?.[0]?.text ?? "") };
+    } catch (err: any) {
+      return { failed: true, text: String(err?.message ?? err) };
+    }
+  };
+
+  for (const [label, signature] of [
+    ["success: false", "settle-unsuccessful"],
+    ["an empty object", "settle-empty-object"],
+    ["an empty body", "settle-empty-body"],
+    ["no transaction id", "settle-no-transaction"],
+  ] as const) {
+    it(`should not deliver the paid result when settlement returns ${label}`, async () => {
+      const settlesBefore = settleCallCount;
+      const backendBefore = backendCallCount;
+      const nonce = `nonce-${signature}`;
+
+      const first = await callExpectingFailure(`unsettled-${signature}`, nonce, signature);
+      assert.equal(first.failed, true, "A failed settlement must fail the tool call");
+      assert.ok(!first.text.includes("mock-response"), "A failed settlement must not return the backend result");
+      assert.equal(settleCallCount, settlesBefore + 1, "Settlement must be attempted once");
+      assert.equal(backendCallCount, backendBefore, "The backend must not run when settlement failed");
+
+      // Retrying the same request must not be served from the idempotency store.
+      const retry = await callExpectingFailure(`unsettled-${signature}`, nonce, signature);
+      assert.equal(retry.failed, true, "A retry after a failed settlement must still fail");
+      assert.ok(!retry.text.includes("mock-response"), "A failed settlement must not be cached as a paid result");
+      assert.equal(settleCallCount, settlesBefore + 2, "A retry must attempt settlement again, not replay a cached result");
+      assert.equal(backendCallCount, backendBefore, "The backend must not run on retry either");
+    });
+  }
 });
